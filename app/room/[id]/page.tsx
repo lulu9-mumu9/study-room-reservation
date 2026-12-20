@@ -1,7 +1,7 @@
 "use client";
 import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
-import { getBookings, saveBooking, Booking } from "@/lib/storage";
+import { getBookings, saveBooking, Booking } from "../../../lib/storage";
 
 export default function RoomPage() {
   const params = useParams();
