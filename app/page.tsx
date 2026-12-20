@@ -8,19 +8,13 @@ const roomList = [
 
 export default function HomePage() {
   return (
-    <main className="min-h-screen bg-gradient-to-br from-slate-50 to-sky-50 p-6 md:p-10">
-      <header className="mb-10 text-center">
-        <h1 className="text-3xl font-bold text-slate-800">校园自习室座位预约系统</h1>
-        <p className="text-slate-500 mt-2">选择自习室，预约空闲座位</p>
-      </header>
+    <div className="space-y-6">
+      <div>
+        <h2 className="text-2xl font-semibold">选择自习室</h2>
+        <p className="text-slate-500 mt-1">点击卡片进入对应自习室，预约空闲座位</p>
+      </div>
 
-      <nav className="flex justify-center gap-6 mb-8">
-        <Link href="/" className="font-bold text-blue-600 border-b-2 border-blue-500 pb-1">首页</Link>
-        <Link href="/mybook" className="text-slate-600 hover:text-blue-500">我的预约</Link>
-      </nav>
-
-      <h2 className="text-lg font-semibold text-slate-700 mb-4">选择自习室</h2>
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-3xl mx-auto">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         {roomList.map((room) => (
           <Link
             key={room.id}
@@ -35,9 +29,9 @@ export default function HomePage() {
         ))}
       </div>
 
-      <div className="mt-10 text-center text-slate-400 text-sm">
-        提示：绿色座位代表可预约，灰色代表已被占用
+      <div className="text-center text-slate-400 text-sm">
+        提示：绿色座位代表可预约，其他颜色代表已被占用
       </div>
-    </main>
+    </div>
   );
 }
