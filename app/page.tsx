@@ -1,72 +1,68 @@
 "use client";
-import Link from "next/link";
-import { getBookings } from "@/lib/storage";
 import { useEffect, useState } from "react";
+import { Booking, cancelBooking, getBookings } from "@/lib/storage";
 
-export default function HomePage() {
-  const [bookList, setBookList] = useState([]);
-  const rooms = [
-    { id: "301", name: "一号自习室", desc: "安静自习区，适合看书刷题，共20座位", icon: "📚", total: 20 },
-    { id: "302", name: "二号自习室", desc: "多媒体自习室，可带电脑，共16座位", icon: "💻", total: 16 },
-  ];
+export default function MyBookPage() {
+  const [list, setList] = useState<Booking[]>([]);
+  const now = new Date().getTime();
 
-  useEffect(() => {
-    setBookList(getBookings());
-  }, []);
+  const refresh = () => setList(getBookings());
+  useEffect(() => refresh(), []);
 
-  const getRoomUsed = (rid) => bookList.filter(b => b.roomId === rid).length;
+  const handleCancel = (id) => {
+    cancelBooking(id);
+    refresh();
+  };
+  const clearAll = () => {
+    localStorage.removeItem("seat_booking_list");
+    refresh();
+  };
+
+  const getStatus = (start, end) => {
+    const s = new Date(start).getTime();
+    const e = new Date(end).getTime();
+    if (now < s) return { label: "待开始", cls: "bg-blue-100 text-blue-700" };
+    if (now >= s && now < e) return { label: "进行中", cls: "bg-green-100 text-green-700" };
+    return { label: "已结束", cls: "bg-slate-100 text-slate-500" };
+  };
 
   return (
     <div className="space-y-6">
-      {/* 公告栏 */}
-      <div className="bg-amber-50 border border-amber-200 p-4 rounded-xl">
-        <h3 className="font-bold text-amber-700">📢 公告</h3>
-        <p className="text-sm text-amber-600 mt-1">预约座位请按时到场，不支持代预约，单次预约最长8小时。</p>
+      <div className="flex justify-between items-center">
+        <h2 className="text-2xl font-semibold">我的预约记录</h2>
+        <button onClick={clearAll} className="px-3 py-1 bg-rose-500 text-white rounded text-sm hover:bg-rose-600">清空全部记录</button>
       </div>
 
-      {/* 统计面板 */}
-      <div className="grid grid-cols-3 gap-4">
-        <div className="bg-white p-4 rounded-xl shadow text-center">
-          <div className="text-2xl font-bold text-blue-600">2</div>
-          <div className="text-slate-500 text-sm">自习室数量</div>
+      {list.length === 0 ? (
+        <div className="bg-white p-8 rounded-xl shadow text-center">
+          <p className="text-slate-500 text-lg">暂无预约记录</p>
+          <p className="text-slate-400 text-sm mt-2">前往首页选择自习室预约座位</p>
         </div>
-        <div className="bg-white p-4 rounded-xl shadow text-center">
-          <div className="text-2xl font-bold text-green-600">36</div>
-          <div className="text-slate-500 text-sm">总座位</div>
-        </div>
-        <div className="bg-white p-4 rounded-xl shadow text-center">
-          <div className="text-2xl font-bold text-orange-600">{bookList.length}</div>
-          <div className="text-slate-500 text-sm">当前预约</div>
-        </div>
-      </div>
-
-      <div className="text-center">
-        <h2 className="text-2xl font-semibold mb-2">选择自习室</h2>
-        <p className="text-slate-500">点击卡片进入座位页面进行预约</p>
-      </div>
-
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-        {rooms.map((room) => {
-          const used = getRoomUsed(room.id);
-          const free = room.total - used;
-          return (
-            <Link
-              key={room.id}
-              href={`/room/${room.id}`}
-              className="block p-6 rounded-xl border-2 border-slate-100 bg-white hover:shadow-xl hover:border-blue-200 transition-all"
-            >
-              <div className="text-3xl mb-2">{room.icon}</div>
-              <h3 className="text-xl font-bold">{room.name}</h3>
-              <p className="text-slate-500 mt-2">{room.desc}</p>
-              <div className="mt-3 flex gap-3 text-sm">
-                <span className="text-green-600">空闲：{free}</span>
-                <span className="text-rose-500">已预约：{used}</span>
+      ) : (
+        <div className="space-y-4">
+          {list.map((b) => {
+            const status = getStatus(b.start, b.end);
+            return (
+              <div key={b.id} className="bg-white p-5 rounded-xl shadow">
+                <div className="flex justify-between items-start">
+                  <div>
+                    <p className="font-semibold text-lg">自习室 {b.roomId}｜座位 {b.seatId}</p>
+                    <p className="text-sm text-slate-500">预约人：{b.name}</p>
+                    <p className="text-sm text-slate-500">预约时段：{b.start} ～ {b.end}</p>
+                    <p className="text-xs text-slate-400 mt-1">提交时间：{b.createAt}</p>
+                  </div>
+                  <span className={`px-2 py-1 rounded text-xs ${status.cls}`}>{status.label}</span>
+                </div>
+                {status.label === "待开始" && (
+                  <div className="mt-3 text-right">
+                    <button onClick={() => handleCancel(b.id)} className="px-4 py-2 bg-red-500 text-white rounded text-sm hover:bg-red-600">取消预约</button>
+                  </div>
+                )}
               </div>
-              <div className="mt-3 text-blue-600 text-sm font-medium">👉 点击进入选座</div>
-            </Link>
-          );
-        })}
-      </div>
+            );
+          })}
+        </div>
+      )}
     </div>
   );
 }
