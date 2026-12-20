@@ -7,6 +7,7 @@ module.exports = {
     extend: {
       fontFamily: {
         sans: [
+          "SiteCJK",
           "-apple-system",
           "BlinkMacSystemFont",
           "Segoe UI",
