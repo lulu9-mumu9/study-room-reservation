@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import { Booking, cancelBooking, getBookings } from "@/lib/storage";
+import { Booking, cancelBooking, getBookings } from "../../lib/storage";
 
 export default function MyBookPage() {
   const [list, setList] = useState<Booking[]>([]);
@@ -21,7 +21,9 @@ export default function MyBookPage() {
     <div>
       <h2 className="text-2xl font-semibold mb-6">我的预约记录</h2>
       {list.length === 0 ? (
-        <p className="text-slate-500">暂无预约记录，可以去首页预约座位</p>
+        <div className="bg-white p-10 rounded-xl shadow text-center text-slate-400">
+          暂无预约记录，可以去首页预约座位
+        </div>
       ) : (
         <div className="space-y-4">
           {list.map((b) => {
@@ -35,7 +37,7 @@ export default function MyBookPage() {
                   <p className="text-sm text-slate-500">时间：{b.start} ~ {b.end}</p>
                 </div>
                 {isBefore ? (
-                  <button onClick={() => handleCancel(b.id)} className="px-4 py-2 bg-red-500 text-white rounded">取消预约</button>
+                  <button onClick={() => handleCancel(b.id)} className="px-4 py-2 bg-red-500 text-white rounded hover:bg-red-600 transition">取消预约</button>
                 ) : (
                   <span className="text-slate-400">已结束</span>
                 )}
