@@ -1,68 +1,43 @@
 "use client";
-import { useEffect, useState } from "react";
-import { Booking, cancelBooking, getBookings } from "@/lib/storage";
+import Link from "next/link";
 
-export default function MyBookPage() {
-  const [list, setList] = useState<Booking[]>([]);
-  const now = new Date().getTime();
+const roomList = [
+  { id: "301", name: "301 自习室", desc: "靠窗安静区域，共 20 个座位", open: "08:00 — 22:00" },
+  { id: "302", name: "302 自习室", desc: "多媒体自习室，共 16 个座位", open: "08:00 — 21:30" },
+];
 
-  const refresh = () => setList(getBookings());
-  useEffect(() => refresh(), []);
-
-  const handleCancel = (id) => {
-    cancelBooking(id);
-    refresh();
-  };
-  const clearAll = () => {
-    localStorage.removeItem("seat_booking_list");
-    refresh();
-  };
-
-  const getStatus = (start, end) => {
-    const s = new Date(start).getTime();
-    const e = new Date(end).getTime();
-    if (now < s) return { label: "待开始", cls: "bg-blue-100 text-blue-700" };
-    if (now >= s && now < e) return { label: "进行中", cls: "bg-green-100 text-green-700" };
-    return { label: "已结束", cls: "bg-slate-100 text-slate-500" };
-  };
-
+export default function HomePage() {
   return (
-    <div className="space-y-6">
-      <div className="flex justify-between items-center">
-        <h2 className="text-2xl font-semibold">我的预约记录</h2>
-        <button onClick={clearAll} className="px-3 py-1 bg-rose-500 text-white rounded text-sm hover:bg-rose-600">清空全部记录</button>
+    <main className="min-h-screen bg-gradient-to-br from-slate-50 to-sky-50 p-6 md:p-10">
+      <header className="mb-10 text-center">
+        <h1 className="text-3xl font-bold text-slate-800">校园自习室座位预约系统</h1>
+        <p className="text-slate-500 mt-2">选择自习室，预约空闲座位</p>
+      </header>
+
+      <nav className="flex justify-center gap-6 mb-8">
+        <Link href="/" className="font-bold text-blue-600 border-b-2 border-blue-500 pb-1">首页</Link>
+        <Link href="/mybook" className="text-slate-600 hover:text-blue-500">我的预约</Link>
+      </nav>
+
+      <h2 className="text-lg font-semibold text-slate-700 mb-4">选择自习室</h2>
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-3xl mx-auto">
+        {roomList.map((room) => (
+          <Link
+            key={room.id}
+            href={`/room/${room.id}`}
+            className="bg-white p-6 rounded-xl shadow-md hover:shadow-xl hover:-translate-y-1 transition-all duration-200"
+          >
+            <h3 className="text-xl font-semibold text-slate-800">{room.name}</h3>
+            <p className="text-slate-500 mt-1">{room.desc}</p>
+            <p className="text-slate-400 text-sm mt-3">开放时间：{room.open}</p>
+            <div className="mt-4 text-blue-500 text-sm">点击进入预约 →</div>
+          </Link>
+        ))}
       </div>
 
-      {list.length === 0 ? (
-        <div className="bg-white p-8 rounded-xl shadow text-center">
-          <p className="text-slate-500 text-lg">暂无预约记录</p>
-          <p className="text-slate-400 text-sm mt-2">前往首页选择自习室预约座位</p>
-        </div>
-      ) : (
-        <div className="space-y-4">
-          {list.map((b) => {
-            const status = getStatus(b.start, b.end);
-            return (
-              <div key={b.id} className="bg-white p-5 rounded-xl shadow">
-                <div className="flex justify-between items-start">
-                  <div>
-                    <p className="font-semibold text-lg">自习室 {b.roomId}｜座位 {b.seatId}</p>
-                    <p className="text-sm text-slate-500">预约人：{b.name}</p>
-                    <p className="text-sm text-slate-500">预约时段：{b.start} ～ {b.end}</p>
-                    <p className="text-xs text-slate-400 mt-1">提交时间：{b.createAt}</p>
-                  </div>
-                  <span className={`px-2 py-1 rounded text-xs ${status.cls}`}>{status.label}</span>
-                </div>
-                {status.label === "待开始" && (
-                  <div className="mt-3 text-right">
-                    <button onClick={() => handleCancel(b.id)} className="px-4 py-2 bg-red-500 text-white rounded text-sm hover:bg-red-600">取消预约</button>
-                  </div>
-                )}
-              </div>
-            );
-          })}
-        </div>
-      )}
-    </div>
+      <div className="mt-10 text-center text-slate-400 text-sm">
+        提示：绿色座位代表可预约，灰色代表已被占用
+      </div>
+    </main>
   );
 }
