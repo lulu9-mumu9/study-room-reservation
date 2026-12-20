@@ -8,19 +8,25 @@ export type Booking = {
   createAt: string;
 };
 
+const KEY = "seat_booking_list";
+
 export function getBookings(): Booking[] {
-  if (typeof window === "undefined") return [];
-  const raw = localStorage.getItem("bookings");
-  return raw ? JSON.parse(raw) : [];
+  try {
+    const raw = localStorage.getItem(KEY);
+    return raw ? JSON.parse(raw) : [];
+  } catch {
+    return [];
+  }
 }
 
-export function saveBooking(b: Booking) {
+export function saveBooking(item: Booking) {
   const list = getBookings();
-  list.push(b);
-  localStorage.setItem("bookings", JSON.stringify(list));
+  list.push(item);
+  localStorage.setItem(KEY, JSON.stringify(list));
 }
 
 export function cancelBooking(id: string) {
-  const list = getBookings().filter((item) => item.id !== id);
-  localStorage.setItem("bookings", JSON.stringify(list));
+  const list = getBookings();
+  const filtered = list.filter((b) => b.id !== id);
+  localStorage.setItem(KEY, JSON.stringify(filtered));
 }
