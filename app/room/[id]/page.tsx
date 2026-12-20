@@ -41,6 +41,10 @@ export default function RoomPage() {
     });
   };
 
+  const freeCount = Array.from({ length: seatCount }, (_, i) => `S${i + 1}`).filter(
+    (sid) => getSeatStatus(sid) === "free"
+  ).length;
+
   const submit = () => {
     if (!form.name || !form.start || !form.end) {
       setTip({ msg: "请填写全部信息！", type: "error" });
@@ -76,74 +80,125 @@ export default function RoomPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex justify-between items-center">
-        <h2 className="text-2xl font-semibold">自习室 {roomId} 座位选择</h2>
+      {/* 头部信息卡片 */}
+      <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 flex flex-wrap justify-between items-center gap-4">
+        <div>
+          <h2 className="text-xl font-semibold text-slate-800">自习室 {roomId}</h2>
+          <p className="mt-1 text-sm text-slate-500">
+            共 {seatCount} 个座位，当前 <span className="font-semibold text-green-600">{freeCount}</span> 个空闲
+          </p>
+        </div>
         <div className="flex gap-2">
-          <button onClick={() => refresh()} className="px-3 py-1 border rounded text-sm hover:bg-slate-100">🔄 刷新</button>
-          <button onClick={() => setShowRule(true)} className="px-3 py-1 border rounded text-sm hover:bg-slate-100">📖 预约规则</button>
+          <button
+            onClick={() => refresh()}
+            className="px-4 py-2 rounded-lg border border-slate-200 text-sm text-slate-600 hover:bg-slate-50 transition"
+          >
+            🔄 刷新
+          </button>
+          <button
+            onClick={() => setShowRule(true)}
+            className="px-4 py-2 rounded-lg border border-slate-200 text-sm text-slate-600 hover:bg-slate-50 transition"
+          >
+            📖 预约规则
+          </button>
         </div>
       </div>
 
-      <div className="flex gap-4 text-sm">
-        <span className="px-3 py-1 bg-green-100 text-green-700 rounded">🟢 空闲可预约</span>
-        <span className="px-3 py-1 bg-amber-100 text-amber-700 rounded">🟡 已预约（未到时间）</span>
-        <span className="px-3 py-1 bg-red-100 text-red-700 rounded">🔴 使用中</span>
+      {/* 图例 */}
+      <div className="flex flex-wrap gap-3 text-sm">
+        <span className="px-3 py-1.5 rounded-lg bg-green-50 text-green-700 border border-green-100">🟢 空闲可预约</span>
+        <span className="px-3 py-1.5 rounded-lg bg-amber-50 text-amber-700 border border-amber-100">🟡 已预约（未到时间）</span>
+        <span className="px-3 py-1.5 rounded-lg bg-red-50 text-red-600 border border-red-100">🔴 使用中</span>
       </div>
 
       {tip.msg && (
-        <div className={`p-3 rounded text-center ${tip.type === "success" ? "bg-green-100 text-green-700" : "bg-red-100 text-red-700"}`}>
+        <div
+          className={`p-3 rounded-xl text-center text-sm ${
+            tip.type === "success" ? "bg-green-50 text-green-700 border border-green-100" : "bg-red-50 text-red-600 border border-red-100"
+          }`}
+        >
           {tip.msg}
         </div>
       )}
 
-      <div className="grid grid-cols-5 gap-3">
-        {Array.from({ length: seatCount }, (_, i) => {
-          const sid = `S${i + 1}`;
-          const status = getSeatStatus(sid);
-          const style = {
-            free: "bg-green-100 hover:bg-green-200 text-green-800",
-            booked: "bg-amber-100 text-amber-700 cursor-not-allowed",
-            using: "bg-red-100 text-red-600 cursor-not-allowed",
-          }[status];
-          return (
-            <button
-              key={sid}
-              disabled={status !== "free"}
-              onClick={() => {
-                setSelectedSeat(sid);
-                setShowForm(true);
-                setTip({ msg: "", type: "" });
-              }}
-              className={`p-3 rounded-lg text-center transition font-medium ${style}`}
-              title={status === "free" ? "点击预约" : "暂时不可预约"}
-            >
-              {sid}
-            </button>
-          );
-        })}
+      {/* 座位网格 */}
+      <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-100">
+        <div className="grid grid-cols-5 sm:grid-cols-6 md:grid-cols-8 gap-3">
+          {Array.from({ length: seatCount }, (_, i) => {
+            const sid = `S${i + 1}`;
+            const status = getSeatStatus(sid);
+            const style = {
+              free: "bg-green-100 hover:bg-green-200 text-green-800 hover:-translate-y-0.5 shadow-sm",
+              booked: "bg-amber-100 text-amber-700 cursor-not-allowed",
+              using: "bg-red-100 text-red-600 cursor-not-allowed",
+            }[status];
+            return (
+              <button
+                key={sid}
+                disabled={status !== "free"}
+                onClick={() => {
+                  setSelectedSeat(sid);
+                  setShowForm(true);
+                  setTip({ msg: "", type: "" });
+                }}
+                className={`h-12 rounded-xl text-center transition font-medium ${style}`}
+                title={status === "free" ? "点击预约" : "暂时不可预约"}
+              >
+                {sid}
+              </button>
+            );
+          })}
+        </div>
       </div>
 
+      {/* 预约弹窗 */}
       {showForm && (
-        <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50">
-          <div className="bg-white p-6 rounded-xl w-full max-w-md shadow-xl">
-            <h3 className="font-bold mb-4 text-lg">📝 预约座位 {selectedSeat}</h3>
+        <div className="fixed inset-0 bg-slate-900/40 flex items-center justify-center z-50 p-4">
+          <div className="bg-white p-6 rounded-2xl w-full max-w-md shadow-2xl">
+            <h3 className="font-bold mb-4 text-lg text-slate-800">📝 预约座位 {selectedSeat}</h3>
             <div className="space-y-3">
-              <input className="w-full border p-2 rounded" placeholder="预约人姓名" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
-              <input className="w-full border p-2 rounded" type="datetime-local" value={form.start} onChange={(e) => setForm({ ...form, start: e.target.value })} />
-              <input className="w-full border p-2 rounded" type="datetime-local" value={form.end} onChange={(e) => setForm({ ...form, end: e.target.value })} />
+              <input
+                className="w-full border border-slate-200 p-2.5 rounded-lg outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-100"
+                placeholder="预约人姓名"
+                value={form.name}
+                onChange={(e) => setForm({ ...form, name: e.target.value })}
+              />
+              <input
+                className="w-full border border-slate-200 p-2.5 rounded-lg outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-100"
+                type="datetime-local"
+                value={form.start}
+                onChange={(e) => setForm({ ...form, start: e.target.value })}
+              />
+              <input
+                className="w-full border border-slate-200 p-2.5 rounded-lg outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-100"
+                type="datetime-local"
+                value={form.end}
+                onChange={(e) => setForm({ ...form, end: e.target.value })}
+              />
             </div>
             <div className="mt-5 flex gap-3 justify-end">
-              <button onClick={() => setShowForm(false)} className="px-4 py-2 border rounded hover:bg-slate-100">取消</button>
-              <button onClick={submit} className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700">确认预约</button>
+              <button
+                onClick={() => setShowForm(false)}
+                className="px-4 py-2 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50"
+              >
+                取消
+              </button>
+              <button
+                onClick={submit}
+                className="px-4 py-2 rounded-lg bg-blue-600 text-white hover:bg-blue-700 transition"
+              >
+                确认预约
+              </button>
             </div>
           </div>
         </div>
       )}
 
+      {/* 规则弹窗 */}
       {showRule && (
-        <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50">
-          <div className="bg-white p-6 rounded-xl w-full max-w-md shadow-xl">
-            <h3 className="font-bold mb-3">📖 预约规则</h3>
+        <div className="fixed inset-0 bg-slate-900/40 flex items-center justify-center z-50 p-4">
+          <div className="bg-white p-6 rounded-2xl w-full max-w-md shadow-2xl">
+            <h3 className="font-bold mb-3 text-slate-800">📖 预约规则</h3>
             <ul className="text-sm space-y-2 text-slate-600">
               <li>1. 单次预约最长 8 小时</li>
               <li>2. 时间冲突无法重复预约同一座位</li>
@@ -151,7 +206,12 @@ export default function RoomPage() {
               <li>4. 数据保存在浏览器本地，清理缓存会丢失</li>
             </ul>
             <div className="mt-4 text-right">
-              <button onClick={() => setShowRule(false)} className="px-4 py-2 bg-blue-600 text-white rounded">知道了</button>
+              <button
+                onClick={() => setShowRule(false)}
+                className="px-4 py-2 rounded-lg bg-blue-600 text-white hover:bg-blue-700 transition"
+              >
+                知道了
+              </button>
             </div>
           </div>
         </div>
