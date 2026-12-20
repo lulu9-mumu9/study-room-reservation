@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import { Booking, cancelBooking, getBookings } from "../lib/storage";
+import { Booking, cancelBooking, getBookings } from "@/lib/storage";
 
 export default function MyBookPage() {
   const [list, setList] = useState<Booking[]>([]);
