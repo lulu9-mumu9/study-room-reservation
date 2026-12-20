@@ -1,13 +1,16 @@
 "use client";
 import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
-import { getBookings, saveBooking, Booking } from "@/lib/storage";
+import { Booking, getBookings, saveBooking } from "../../../lib/storage";
+
+type SeatStatus = "free" | "booked" | "using";
 
 export default function RoomPage() {
   const params = useParams();
   const roomId = String(params.id);
   const seatCount = roomId === "301" ? 20 : 16;
-  const now = new Date().getTime();
+  const now = Date.now();
+
   const [bookings, setBookings] = useState<Booking[]>([]);
   const [showForm, setShowForm] = useState(false);
   const [showRule, setShowRule] = useState(false);
@@ -18,8 +21,8 @@ export default function RoomPage() {
   const refresh = () => setBookings(getBookings());
   useEffect(() => refresh(), []);
 
-  const getSeatStatus = (sid) => {
-    const item = bookings.find(b => b.roomId === roomId && b.seatId === sid);
+  const getSeatStatus = (sid: string): SeatStatus => {
+    const item = bookings.find((b) => b.roomId === roomId && b.seatId === sid);
     if (!item) return "free";
     const s = new Date(item.start).getTime();
     const e = new Date(item.end).getTime();
@@ -27,7 +30,7 @@ export default function RoomPage() {
     return "booked";
   };
 
-  const isTimeConflict = (sid, start, end) => {
+  const isTimeConflict = (sid: string, start: string, end: string): boolean => {
     return bookings.some((b) => {
       if (b.roomId !== roomId || b.seatId !== sid) return false;
       const bStart = new Date(b.start).getTime();
@@ -49,7 +52,7 @@ export default function RoomPage() {
       setTip({ msg: "结束时间不能早于开始时间！", type: "error" });
       return;
     }
-    if ((eTime - sTime) > 8 * 60 * 60 * 1000) {
+    if (eTime - sTime > 8 * 60 * 60 * 1000) {
       setTip({ msg: "单次预约不能超过8小时！", type: "error" });
       return;
     }
@@ -120,7 +123,6 @@ export default function RoomPage() {
         })}
       </div>
 
-      {/* 预约表单弹窗 */}
       {showForm && (
         <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50">
           <div className="bg-white p-6 rounded-xl w-full max-w-md shadow-xl">
@@ -138,7 +140,6 @@ export default function RoomPage() {
         </div>
       )}
 
-      {/* 规则弹窗 */}
       {showRule && (
         <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50">
           <div className="bg-white p-6 rounded-xl w-full max-w-md shadow-xl">
